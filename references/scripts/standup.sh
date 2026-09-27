@@ -36,6 +36,7 @@ if [ -d ".claude/epics" ]; then
     [[ "$epic_dir" == *"/archived/"* ]] && continue
     epic_name=$(basename "$epic_dir")
     for task_file in "$epic_dir"/[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ -f "$task_file" ] || continue
       ts=$(get_field "$task_file" "status")
       [ "$ts" = "in-progress" ] || continue
@@ -67,6 +68,7 @@ if [ -d ".claude/epics" ]; then
     [[ "$epic_dir" == *"/archived/"* ]] && continue
     epic_name=$(basename "$epic_dir")
     for task_file in "$epic_dir"/[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ -f "$task_file" ] || continue
       ts=$(get_field "$task_file" "status")
       [ "$ts" = "open" ] || continue
@@ -99,6 +101,7 @@ if [ -d ".claude/epics" ]; then
     [ -d "$epic_dir" ] || continue
     [[ "$epic_dir" == *"/archived/"* ]] && continue
     for task_file in "$epic_dir"/[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ -f "$task_file" ] || continue
       total=$((total + 1))
       ts=$(get_field "$task_file" "status")

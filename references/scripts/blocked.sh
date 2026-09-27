@@ -27,6 +27,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ ! -d "$epic_dir" ] && continue
   [ "$(basename "$epic_dir")" = "archived" ] && continue
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     task_num=$(basename "$task_file" .md)
     status=$(get_field "$task_file" "status") || true
@@ -45,6 +46,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_name" = "archived" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
 
     status=$(get_field "$task_file" "status") || true

@@ -82,6 +82,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
 
   # Validate task files
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     task_num=$(basename "$task_file" .md)
     task_label="${epic_name}/#${task_num}"
@@ -126,6 +127,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_name" = "archived" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     task_num=$(basename "$task_file" .md)
     deps_line=$(get_field "$task_file" "depends_on") || true
@@ -171,6 +173,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_name" = "archived" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     risk=$(get_field "$task_file" "risk") || true
     status=$(get_field "$task_file" "status") || true
@@ -178,7 +181,11 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
 
     if [ "$risk" = "high" ] || [ "$risk" = "critical" ]; then
       task_num=$(basename "$task_file" .md)
-      impact_file="$epic_dir/updates/${task_num}/impact-analysis.md"
+      impact_file="$epic_dir/${task_num}-impact.md"
+      # Accept the legacy nested path as well.
+      if [ ! -f "$impact_file" ]; then
+        impact_file="$epic_dir/updates/${task_num}/impact-analysis.md"
+      fi
       if [ ! -f "$impact_file" ]; then
         echo "  [WARN] High-risk task ${epic_name}/#${task_num} missing impact analysis"
         impact_missing=$((impact_missing + 1))
@@ -211,4 +218,7 @@ fi
 
 echo "========================================"
 
+if [ "$errors" -gt 0 ]; then
+  exit 1
+fi
 exit 0

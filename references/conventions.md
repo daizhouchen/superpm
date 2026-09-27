@@ -49,10 +49,8 @@ elif [[ "$remote_url" == *"gitlab"* ]]; then
   PROVIDER="gitlab"
   CLI="glab"
 else
-  echo "⚠️ Unknown Git provider. Defaulting to GitHub."
-  echo "Supported: github.com, gitlab.com (or self-hosted GitLab)"
-  PROVIDER="github"
-  CLI="gh"
+  echo "Unknown Git provider; determine the intended provider before remote operations." >&2
+  exit 1
 fi
 REPO=$(echo "$remote_url" | sed 's|.*[:/]\([^/]*/[^/]*\)\.git$|\1|' | sed 's|.*[:/]\([^/]*/[^/]*\)$|\1|')
 ```
@@ -73,18 +71,11 @@ REPO=$(echo "$remote_url" | sed 's|.*[:/]\([^/]*/[^/]*\)\.git$|\1|' | sed 's|.*[
 
 ---
 
-## Repository Safety Check
+## Target Repository and Authorization
 
-**Always run this before any write operation:**
+Before remote writes, verify the current repository and its origin match the intended project. Git author names do not establish repository ownership. Do not replace remotes automatically. Planning, status, and local review do not authorize remote issue/comment/merge operations.
 
-```bash
-remote_url=$(git remote get-url origin 2>/dev/null || echo "")
-if [[ "$remote_url" == *"superpm"* ]] && [[ "$remote_url" != *"$(git config user.name)"* ]]; then
-  echo "❌ Cannot write to the SuperPM template repository."
-  echo "Update remote: git remote set-url origin https://github.com/YOUR/REPO.git"
-  exit 1
-fi
-```
+Use only the requested phase. On authentication or network failure, preserve local work and report the error. For an uncertain create result, inspect remote state before retrying to avoid duplicates.
 
 ---
 
@@ -133,7 +124,7 @@ depends_on: []              # issue numbers this must wait for
 parallel: true              # can run concurrently with non-conflicting tasks
 conflicts_with: []          # issue numbers that touch the same files
 priority: P0 | P1 | P2 | P3
-risk: low | medium | high
+risk: low | medium | high | critical
 severity: XS | S | M | L | XL   # effort/complexity size
 estimated_hours: <N>
 actual_hours: 0

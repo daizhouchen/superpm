@@ -50,6 +50,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   fi
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     has_tasks=true
 

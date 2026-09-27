@@ -55,6 +55,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_sprint" != "$sprint_num" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
     est=$(get_field "$task_file" "estimated_hours") || true
     status=$(get_field "$task_file" "status") || true

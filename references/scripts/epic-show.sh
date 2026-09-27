@@ -88,6 +88,7 @@ echo "── Tasks ────────────────────�
 task_count=0
 next_actions=""
 for task_file in "$epic_dir"/[0-9]*.md; do
+  [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
   [ -f "$task_file" ] || continue
   task_count=$((task_count + 1))
   tn=$(get_field "$task_file" "name")

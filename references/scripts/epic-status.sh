@@ -49,6 +49,7 @@ p0=0; p1=0; p2=0; p3=0
 blockers=""
 
 for task_file in "$epic_dir"/[0-9]*.md; do
+  [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
   [ -f "$task_file" ] || continue
   t_total=$((t_total + 1))
   ts=$(get_field "$task_file" "status")

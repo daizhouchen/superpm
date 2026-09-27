@@ -101,6 +101,7 @@ if [ -d ".claude/epics" ]; then
     [[ "$epic_dir" == *"/archived/"* ]] && continue
     epic_name=$(basename "$epic_dir")
     for task_file in "$epic_dir"/[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ -f "$task_file" ] || continue
       match_count=$(grep -ic "$QUERY" "$task_file" 2>/dev/null || true)
       match_count=${match_count:-0}

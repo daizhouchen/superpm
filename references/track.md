@@ -8,7 +8,7 @@ Tracking operations use bash scripts directly for speed and consistency. The LLM
 
 All tracking operations have a corresponding bash script. Run the script; do not reconstruct the output manually.
 
-Scripts live in `references/scripts/` relative to this skill. Run them from the **project root** (where `.claude/` lives):
+Set `SUPERPM_DIR` to the absolute directory containing this skill. Scripts live in its `references/scripts/` directory. Run them from the **project root** (where `.claude/` lives):
 
 ```bash
 bash <skill_path>/references/scripts/<script>.sh [args]
@@ -21,7 +21,7 @@ bash <skill_path>/references/scripts/<script>.sh [args]
 **Trigger**: "what's our status", "project status", "overview"
 
 ```bash
-bash references/scripts/status.sh
+bash "$SUPERPM_DIR/references/scripts/status.sh"
 ```
 
 Shows: active epics, open issues count, recent activity, sprint progress.
@@ -33,7 +33,7 @@ Shows: active epics, open issues count, recent activity, sprint progress.
 **Trigger**: "standup", "daily standup", "what did we do", "morning update"
 
 ```bash
-bash references/scripts/standup.sh
+bash "$SUPERPM_DIR/references/scripts/standup.sh"
 ```
 
 Shows: what was completed recently, what's in progress, any blockers, time logged.
@@ -45,7 +45,7 @@ Shows: what was completed recently, what's in progress, any blockers, time logge
 **Trigger**: "sprint status", "current sprint", "how's the sprint going"
 
 ```bash
-bash references/scripts/sprint-status.sh
+bash "$SUPERPM_DIR/references/scripts/sprint-status.sh"
 ```
 
 Shows: sprint goal, committed vs completed work, days remaining, burndown.
@@ -57,7 +57,7 @@ Shows: sprint goal, committed vs completed work, days remaining, burndown.
 **Trigger**: "burndown", "sprint burndown", "show the burndown"
 
 ```bash
-bash references/scripts/burndown.sh
+bash "$SUPERPM_DIR/references/scripts/burndown.sh"
 ```
 
 Shows: text-based burndown of remaining hours/tasks by day.
@@ -69,7 +69,7 @@ Shows: text-based burndown of remaining hours/tasks by day.
 **Trigger**: "velocity", "how fast are we going", "team velocity"
 
 ```bash
-bash references/scripts/velocity.sh
+bash "$SUPERPM_DIR/references/scripts/velocity.sh"
 ```
 
 Shows: hours completed per sprint, trend, average velocity.
@@ -81,7 +81,7 @@ Shows: hours completed per sprint, trend, average velocity.
 **Trigger**: "risks", "risk dashboard", "what's risky"
 
 ```bash
-bash references/scripts/risk-dashboard.sh
+bash "$SUPERPM_DIR/references/scripts/risk-dashboard.sh"
 ```
 
 Shows: high/critical risk tasks, tasks without impact analysis, overdue items.
@@ -93,7 +93,7 @@ Shows: high/critical risk tasks, tasks without impact analysis, overdue items.
 **Trigger**: "review status", "what's in review", "PR status"
 
 ```bash
-bash references/scripts/review-status.sh
+bash "$SUPERPM_DIR/references/scripts/review-status.sh"
 ```
 
 Shows: tasks in review state, PR/MR links, check status.
@@ -105,7 +105,7 @@ Shows: tasks in review state, PR/MR links, check status.
 **Trigger**: "time tracking", "how much time", "estimated vs actual"
 
 ```bash
-bash references/scripts/time-tracking.sh [epic-name]
+bash "$SUPERPM_DIR/references/scripts/time-tracking.sh" [epic-name]
 ```
 
 Shows: estimated vs actual hours per task, variance, by epic or overall.
@@ -117,7 +117,7 @@ Shows: estimated vs actual hours per task, variance, by epic or overall.
 **Trigger**: "list epics", "show epics", "what epics do we have"
 
 ```bash
-bash references/scripts/epic-list.sh
+bash "$SUPERPM_DIR/references/scripts/epic-list.sh"
 ```
 
 ---
@@ -127,7 +127,7 @@ bash references/scripts/epic-list.sh
 **Trigger**: "show the <name> epic", "epic details for <name>"
 
 ```bash
-bash references/scripts/epic-show.sh <name>
+bash "$SUPERPM_DIR/references/scripts/epic-show.sh" <name>
 ```
 
 ---
@@ -137,7 +137,7 @@ bash references/scripts/epic-show.sh <name>
 **Trigger**: "status of the <name> epic", "how far along is <name>"
 
 ```bash
-bash references/scripts/epic-status.sh <name>
+bash "$SUPERPM_DIR/references/scripts/epic-status.sh" <name>
 ```
 
 Shows: task completion breakdown, active agents, blocking issues, time budget.
@@ -149,7 +149,7 @@ Shows: task completion breakdown, active agents, blocking issues, time budget.
 **Trigger**: "list PRDs", "what PRDs do we have", "show backlog"
 
 ```bash
-bash references/scripts/prd-list.sh
+bash "$SUPERPM_DIR/references/scripts/prd-list.sh"
 ```
 
 ---
@@ -159,7 +159,7 @@ bash references/scripts/prd-list.sh
 **Trigger**: "PRD status", "which PRDs are parsed", "what's in backlog"
 
 ```bash
-bash references/scripts/prd-status.sh
+bash "$SUPERPM_DIR/references/scripts/prd-status.sh"
 ```
 
 ---
@@ -169,7 +169,7 @@ bash references/scripts/prd-status.sh
 **Trigger**: "search for <query>", "find issues about <topic>"
 
 ```bash
-bash references/scripts/search.sh "<query>"
+bash "$SUPERPM_DIR/references/scripts/search.sh" "<query>"
 ```
 
 ---
@@ -179,7 +179,7 @@ bash references/scripts/search.sh "<query>"
 **Trigger**: "what's in progress", "what are we working on"
 
 ```bash
-bash references/scripts/in-progress.sh
+bash "$SUPERPM_DIR/references/scripts/in-progress.sh"
 ```
 
 ---
@@ -189,7 +189,7 @@ bash references/scripts/in-progress.sh
 **Trigger**: "what should I work on next", "what's next"
 
 ```bash
-bash references/scripts/next.sh
+bash "$SUPERPM_DIR/references/scripts/next.sh"
 ```
 
 Shows highest-priority open tasks with no blocking dependencies, sorted by priority.
@@ -201,7 +201,7 @@ Shows highest-priority open tasks with no blocking dependencies, sorted by prior
 **Trigger**: "what's blocked", "any blockers"
 
 ```bash
-bash references/scripts/blocked.sh
+bash "$SUPERPM_DIR/references/scripts/blocked.sh"
 ```
 
 ---
@@ -211,7 +211,7 @@ bash references/scripts/blocked.sh
 **Trigger**: "validate", "check project state", "is everything consistent"
 
 ```bash
-bash references/scripts/validate.sh
+bash "$SUPERPM_DIR/references/scripts/validate.sh"
 ```
 
 Checks: frontmatter consistency, orphaned files, missing links, dependency integrity, quality gate compliance.
@@ -224,5 +224,5 @@ If a script fails or the output needs interpretation, step in to explain. But al
 
 If `.claude/` directory doesn't exist at all, the project hasn't been initialized. Direct the user to run:
 ```bash
-bash references/scripts/init.sh
+bash "$SUPERPM_DIR/references/scripts/init.sh"
 ```

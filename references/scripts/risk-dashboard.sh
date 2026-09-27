@@ -35,6 +35,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_name" = "archived" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
 
     risk=$(get_field "$task_file" "risk") || true
@@ -57,7 +58,11 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
         priority=$(get_field "$task_file" "priority") || true
 
         # Check for impact analysis file
-        impact_file="$epic_dir/updates/${task_num}/impact-analysis.md"
+        impact_file="$epic_dir/${task_num}-impact.md"
+        # Accept the legacy nested path as well.
+        if [ ! -f "$impact_file" ]; then
+          impact_file="$epic_dir/updates/${task_num}/impact-analysis.md"
+        fi
         has_impact="No"
         if [ -f "$impact_file" ]; then
           has_impact="Yes"
@@ -107,7 +112,7 @@ if [ "$needs_impact" -gt 0 ]; then
   echo "--- Action Required ---"
   echo ""
   echo "  ${needs_impact} high/critical risk task(s) missing impact analysis."
-  echo "  Create: .claude/epics/<name>/updates/<task_num>/impact-analysis.md"
+  echo "  Create: .claude/epics/<name>/<task_num>-impact.md"
   echo ""
 fi
 

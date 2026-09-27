@@ -46,6 +46,7 @@ for sprint_file in "$CLAUDE_DIR"/sprints/sprint-*.md; do
     [ "$epic_sprint" != "$sprint_num" ] && continue
 
     for task_file in "$epic_dir"[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ ! -f "$task_file" ] && continue
       task_status=$(get_field "$task_file" "status") || true
       if [ "$task_status" = "closed" ]; then

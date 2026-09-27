@@ -64,6 +64,7 @@ if [ -d ".claude/epics" ]; then
     [[ "$epic_dir" == *"/archived/"* ]] && continue
     epic_name=$(basename "$epic_dir")
     for task_file in "$epic_dir"/[0-9]*.md; do
+      [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
       [ -f "$task_file" ] || continue
       task_total=$((task_total + 1))
       ts=$(get_field "$task_file" "status")

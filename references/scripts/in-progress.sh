@@ -33,6 +33,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   [ "$epic_name" = "archived" ] && continue
 
   for task_file in "$epic_dir"[0-9]*.md; do
+    [[ "${task_file##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$task_file" ] && continue
 
     status=$(get_field "$task_file" "status") || true
@@ -98,6 +99,7 @@ for epic_dir in "$CLAUDE_DIR"/epics/*/; do
   total_tasks=0
   closed_tasks=0
   for tf in "$epic_dir"[0-9]*.md; do
+    [[ "${tf##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ ! -f "$tf" ] && continue
     total_tasks=$((total_tasks + 1))
     ts=$(get_field "$tf" "status") || true

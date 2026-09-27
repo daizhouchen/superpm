@@ -48,6 +48,7 @@ for epic_dir in .claude/epics/*/; do
   # Count tasks
   task_count=0
   for tf in "$epic_dir"/[0-9]*.md; do
+    [[ "${tf##*/}" =~ ^[0-9]+\.md$ ]] || continue
     [ -f "$tf" ] || continue
     task_count=$((task_count + 1))
   done

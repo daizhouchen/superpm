@@ -15,24 +15,19 @@ if [[ "$remote_url" == *"github.com"* ]]; then
 elif [[ "$remote_url" == *"gitlab"* ]]; then
   PROVIDER="gitlab"; CLI="glab"
 else
-  PROVIDER="github"; CLI="gh"
+  echo "Unknown Git provider; determine the intended provider before remote operations." >&2
+  exit 1
 fi
 REPO=$(echo "$remote_url" | sed 's|.*[:/]\([^/]*/[^/]*\)\.git$|\1|' | sed 's|.*[:/]\([^/]*/[^/]*\)$|\1|')
 ```
 
 ---
 
-## Repository Safety Check
+## Target Repository and Authorization
 
-**Always run before any write operation:**
+Before remote writes, verify the current repository and its origin match the intended project. Git author names do not establish repository ownership. Do not replace remotes automatically. Planning, status, and local review do not authorize remote issue/comment/merge operations.
 
-```bash
-if [[ "$remote_url" == *"superpm"* ]] && [[ "$REPO" != *"$(git config user.name)"* ]]; then
-  echo "❌ Cannot sync to the SuperPM template repository."
-  echo "Update remote: git remote set-url origin https://github.com/YOUR/REPO.git"
-  exit 1
-fi
-```
+Use only the requested phase. On authentication or network failure, preserve local work and report the error. For an uncertain create result, inspect remote state before retrying to avoid duplicates.
 
 ---
 
@@ -71,12 +66,12 @@ Strip frontmatter from epic.md, then:
 sed '1,/^---$/d; 1,/^---$/d' .claude/epics/<name>/epic.md > /tmp/epic-body.md
 
 if [ "$PROVIDER" = "github" ]; then
-  epic_number=$(gh issue create \
+  epic_url=$(gh issue create \
     --repo "$REPO" \
     --title "Epic: <name>" \
     --body-file /tmp/epic-body.md \
-    --label "epic,epic:<name>,feature" \
-    --json number -q .number)
+    --label "epic,epic:<name>,feature")
+  epic_number="${epic_url##*/}"
 elif [ "$PROVIDER" = "gitlab" ]; then
   epic_number=$(glab issue create \
     --title "Epic: <name>" \
@@ -109,12 +104,12 @@ sed '1,/^---$/d; 1,/^---$/d' <task_file> > /tmp/task-body.md
 task_priority=$(grep "^priority:" <task_file> | head -1 | sed 's/^priority: *//')
 
 if [ "$PROVIDER" = "github" ]; then
-  task_number=$(gh issue create \
+  task_url=$(gh issue create \
     --repo "$REPO" \
     --title "<task_name>" \
     --body-file /tmp/task-body.md \
-    --label "task,epic:<name>,$task_priority" \
-    --json number -q .number)
+    --label "task,epic:<name>,$task_priority")
+  task_number="${task_url##*/}"
   
   # Link as sub-issue if extension available
   if gh extension list 2>/dev/null | grep -q "yahsan2/gh-sub-issue"; then
@@ -296,7 +291,7 @@ Update epic.md frontmatter: `status: completed`.
 
 ## Reporting a Bug Against a Completed Issue
 
-**Trigger**: User finds a bug while testing a completed or in-progress issue.
+**Trigger**: User requests a local bug task or remote bug report for a managed issue. A discovered bug alone does not authorize creating a remote issue.
 
 ### Process
 
@@ -350,7 +345,7 @@ Found while working on / testing issue #<original_N>: <original title>
 
 Save to `.claude/epics/<same_epic_as_original>/bug-<original_N>-<slug>.md`
 
-**Step 3 — Create a linked issue:**
+**Step 3 — Create a linked issue only when remote reporting is authorized:**
 ```bash
 $CLI issue create --title "Bug: <description>" --body "Fixes / follow-up to #<original_N>..." --label "bug,epic:<name>"
 ```
